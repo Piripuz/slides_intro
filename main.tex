@@ -1,0 +1,104 @@
+\documentclass{beamer}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usetheme{Berlin}
+
+\begin{document}
+
+\section{Theoretical Framework}
+
+\begin{frame}
+  \frametitle{High-level idea}
+  To properly define power indices, two assumptions need to be made:
+
+  \begin{enumerate}
+  \item Every voting rule is \textbf{resolute}
+  \item Every voting rule is \textbf{candidate monotone}
+  \end{enumerate}
+\end{frame}
+\begin{frame}
+  \frametitle{Resoluteness}
+
+  Keeps definition as simple as possible, but creates problems later
+
+  \begin{itemize}
+  \item Needed to precisely state \textit{when} a change in a vote impacts a candidate
+  \item Introduces heavy dependence on tie-braking rule
+  \item Could be relaxed: a uniform probability distribution on the committees could be assumed.
+  \end{itemize}
+  Introducing probabilities at this stage can be not too elegant and needed.
+\end{frame}
+
+\begin{frame}
+  \frametitle{Candidate Monotonicity}
+
+  Simplifies the definition as well:
+
+  \begin{itemize}
+  \item If not candidate monotone, how do you handle the case in which there is a \textit{negative} criticality?
+  \item Not too restrictive: most rules satisfy this
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Definitions}
+
+  Let $V$ be the vector of the profiles
+
+  \begin{align*}
+  V : N & \rightarrow \mathcal{P}(C) \\
+  a & \mapsto v(a)
+  \end{align*}
+
+  $R$ the voting rule
+
+  \begin{align*}
+  R: V \mapsto RV \subseteq C,\ |RV| = k
+  \end{align*}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Criticality}
+
+  Let then $V[a; c]$ the modified vote  $V$ in which $a$ votes $c$:
+
+  \begin{align*}
+  V[a; c](i) =
+  \begin{cases}
+    V(i) \cup \{c\} & \text{if } a = i \\
+    V(i) & \text{otherwise}
+  \end{cases}
+  \end{align*}
+
+  The definition of criticality is simple:
+
+  \begin{block}{Criticality}
+    A voter $a$ is critical for the candidate $c$ in the vote $V$ if
+    \begin{equation*}
+      c \in \left( RV[a; c] \setminus RV\right)
+    \end{equation*}
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Strong and Weak Criticality}
+  Fixed the game $\mathcal{W}$, two different criticalities can thus be defined:
+
+  \begin{itemize}
+  \item A voter $a \in N$ is \textit{weakly} critical if there is \textbf{at least one} candidate $c \in C$ for which there exists a profile in which it is critical.
+  \item A voter $a \in N$ is \textit{strongly} critical if \textbf{for every} candidate $c \in C$ there exists a profile in which it is critical.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Criticality indices}
+  Following the strong and weak criticalities defined earlier, two indices can be defined
+\end{frame}
+
+\end{document}
+
+
+%%% Local Variables:
+%%% mode: LaTeX
+%%% TeX-master: t
+%%% End:
