@@ -1,7 +1,17 @@
 \documentclass{beamer}
+\usepackage{bbm}
 \usepackage{amssymb}
 \usepackage{hyperref}
+\usepackage{mathtools}
 \usetheme{Berlin}
+
+\AtBeginSection[]
+{
+  \begin{frame}
+    \frametitle{Table of Contents}
+    \tableofcontents[currentsection]
+  \end{frame}
+}
 
 \begin{document}
 
@@ -19,7 +29,7 @@
 \begin{frame}
   \frametitle{Resoluteness}
 
-  Keeps definition as simple as possible, but creates problems later
+  Resoluteness keeps definition as simple as possible, but creates problems later
 
   \begin{itemize}
   \item Needed to precisely state \textit{when} a change in a vote impacts a candidate
@@ -85,14 +95,186 @@
   Fixed the game $\mathcal{W}$, two different criticalities can thus be defined:
 
   \begin{itemize}
-  \item A voter $a \in N$ is \textit{weakly} critical if there is \textbf{at least one} candidate $c \in C$ for which there exists a profile in which it is critical.
-  \item A voter $a \in N$ is \textit{strongly} critical if \textbf{for every} candidate $c \in C$ there exists a profile in which it is critical.
+  \item<1-> A voter $a \in N$ is \textit{weakly} critical if there is \textbf{at least one} candidate $c \in C$ for which there exists a profile in which it is critical.
+  \item<2-> A voter $a \in N$ is \textit{strongly} critical if \textbf{for every} candidate $c \in C$ there exists a profile in which it is critical.
   \end{itemize}
+  \begin{block}{Quantifiers}<3->
+    Note that quantifiers are here on voters.
+    If put on candidates, a different (but maybe equally interesting) framework is yielded.
+  \end{block}
 \end{frame}
 
 \begin{frame}
   \frametitle{Criticality indices}
-  Following the strong and weak criticalities defined earlier, two indices can be defined
+  Following the strong and weak criticalities defined earlier, two indices can be defined:
+  \begin{align*}
+    \eta_a^{\text{weak}} = \sum_{c \in C} \frac{\eta_a^c}{m} && \eta_a^{\text{strong}} = \min_{c \in C} \eta_a^c
+  \end{align*}
+  \pause
+  and consequently, the respective power measures:
+  \begin{align*}
+    \beta_a^{\text{strong}} = \frac{\eta^{\text{strong}}_{a}}{2^{nm}} && \beta_a^{\text{weak}} = \frac{\eta^{\text{weak}}_{a}}{2^{nm}} 
+  \end{align*}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Power measures}
+  Desirable characteristics (quite expected)
+
+  \begin{itemize}
+  \item If candidates are symmetric (that is, the voting rule commutes with any permutation of candidates),
+    the measures coincide
+  \item If the candidate is only one, the measures coincide with the traditional Banzhaf measure.
+  \end{itemize}
+\end{frame}
+
+\section{Practical tests}
+
+\begin{frame}
+  \frametitle{General idea}
+  The number of critical profiles is, in general,
+  \begin{equation}
+    \eta_a^c = \sum_{V:N \to \mathcal{P}(C)}\mathbbm{1}_{a \text{ is critical for } c \text{ in } V}
+  \end{equation}
+
+  This is a sum over an exponential ($2^{nm}$) number of terms.
+  Can it be simplified?
+\end{frame}
+
+\begin{frame}
+  \frametitle{Dictatorship}
+  The dictatorship is AV on one candidate, with $N-1$ dummies.
+  
+  \pause
+  
+  In this case, the computation considerably simplifies to
+
+  \begin{equation}
+    \frac{\eta_a^{c_i}}{2^{(n - 1)m}} =
+    \begin{dcases*}
+      2^{i - 1}\sum_{j = 0}^{m - k - 1}\binom{m - i}{j} & if $i \leq k$ \\
+      2^{m - i}\sum_{j = 0}^{k - 1}\binom{i - 1}{j} & if $i > k$
+    \end{dcases*}
+  \end{equation}
+
+\end{frame}
+
+\begin{frame}
+  \frametitle{Dictatorship criticalities}
+  Here is a plot showing the number of criticalities.
+  \begin{figure}
+  \centerline{\includegraphics[width=\textwidth]{figs/dictatorship_plot.png}}
+  \end{figure}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Approval Voting}
+  In approval voting, a similar reasoning can be made.
+
+  The final expression is a bit more convoluted:
+  \begin{multline}
+  \label{eq:eta-av}
+  \eta_a^{c_i} =
+  \sum_{v = 0}^{n - 1}
+  \sum_{h=0}^{k-1}
+  \sum_{\beta=0}^{\min\{k-h-1,\,i-1\}}
+  \sum_{\alpha=0}^{i - 1 - \beta}
+  \sum_{\overline{\beta}=\max \{ k-\beta-h-\alpha, 0 \}}^{m-i} 
+  \sum_{\overline{\alpha}=0}^{m - i - \overline{\beta}}\\
+  \binom{i - 1}{\alpha}\binom{i - 1 - \alpha}{\beta} 
+  \binom{m - i}{\overline{\alpha}}\binom{m - i - \overline{\alpha}}{\overline{\beta}}
+  \binom{m - 1 - \alpha - \beta - \overline{\alpha} - \overline{\beta}}{h}\\
+  \binom{n - 1}{v}
+  \left( \sum_{r = 0}^{v - 1}\binom{n}{r} \right)^{m - \alpha - \overline{\alpha} - \beta - \overline{\beta} - h - 1}
+  \binom{n}{v}^{\alpha + \overline{\alpha}}
+  \binom{n}{v + 1}^{\beta + \overline{\beta}}
+  \left( \sum_{r = v + 2}^n \binom{n}{r} \right)^h
+\end{multline}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Approval Voting Criticalities}
+  Similarly, here is the number of criticalities over the candidates.
+  \begin{figure}
+    \centerline{\includegraphics[width=\textwidth]{figs/av_plot.png}}
+  \end{figure} 
+\end{frame}
+
+\begin{frame}
+  \frametitle{Approval Voting vs Dictatorship}
+
+  A nice feature of this is how the relative slope (that is, the slope over the typical value, in some way connected to the value $\beta^{\text{strong}}/\beta^{\text{weak}}$)
+  are lower in AV:
+  the rule is less sensible to the tie-breaking order,
+  in particular for sizes of committees $k \simeq m/2$
+\end{frame}
+
+\begin{frame}
+  \frametitle{General Characteristics}
+  In principle, a rule being NP-hard does not imply the computation of the power indices to be \#P-hard.
+
+  Maybe some results could be found on this:
+  under which conditions is the implication true?
+\end{frame}
+
+
+\section{Sensitivity}
+
+\begin{frame}
+  \frametitle{Computation of sensitivity}
+  The sensitivity is the sum of the power of all voters:
+  \begin{align*}
+  H[\mathcal{W}] = & \sum_{a \in N}\beta_a^{\text{weak}} \\
+  = &\sum_{a \in N}\frac{\eta_a^{\text{weak}}}{2^{nm}} \\
+  = &\frac{\sum_{a \in N}\sum_{c \in C}\eta_a^c}{m2^{nm}}
+\end{align*}
+
+\end{frame}
+
+\begin{frame}
+  \frametitle{Dictatorship Sensitivity}
+  Given that all the voters except for the dictator are dummies,
+  the sensitivity of the dictatorship is the power of the dictator.
+
+  A constant asymptotic bound can be easily found:
+
+  \begin{equation}
+    H[\mathcal{W}_{\text{dict}}] \le \frac{1}{2}
+  \end{equation}
+
+  This bound is quite strict when $k$ is close to $m/2$, can be loose otherwise.
+\end{frame}
+
+\begin{frame}
+  \frametitle{AV Sensitivity}
+  In AV, the situation is a bit more delicate.
+
+  Still, it can be proved that, on $n$,
+
+  \begin{equation}
+    H[\mathcal{W}_{\text{AV}}] = \Theta(\sqrt{n})
+  \end{equation}
+  \pause
+  Note that, in general, the bound is the following:
+  \begin{equation*}
+    H[\mathcal{W}] \le n
+  \end{equation*}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Sensitivity plot}
+  The following is from direct computation of the sensitivities.
+  \begin{figure}
+    \centerline{\includegraphics[width=\textwidth]{figs/sensitivity_plot.png}}
+  \end{figure} 
+\end{frame}
+
+\begin{frame}
+  \frametitle{Ideas}
+  \begin{itemize}
+  \item Define criticality on candidate level (quantifying on voters) to define \textit{likelihoods} of candidates
+    being elected
+  \end{itemize}
 \end{frame}
 
 \end{document}
